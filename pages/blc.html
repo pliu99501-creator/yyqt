@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>波浪尺 · 天枢</title>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1f2937;
+  --border: rgba(255,255,255,0.06);
+  --text: #f9fafb;
+  --text2: #9ca3af;
+  --text3: #6b7280;
+  --blue: #3b82f6;
+  --blue-dim: rgba(59,130,246,0.12);
+  --cyan: #06b6d4;
+  --cyan-dim: rgba(6,182,212,0.1);
+  --green: #10b981;
+  --green-dim: rgba(16,185,129,0.1);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.1);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245,158,11,0.1);
+  --purple: #8b5cf6;
+  --purple-dim: rgba(139,92,246,0.1);
+  --gradient: linear-gradient(135deg, #3b82f6, #06b6d4);
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+  --radius: 12px;
+}
+* { margin:0; padding:0; box-sizing:border-box }
+body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif; min-height:100vh; -webkit-font-smoothing:antialiased }
+
+/* 全局导航 */
+.gnav{display:flex;gap:2px;padding:4px 6px;background:rgba(6,8,15,0.95);border-bottom:1px solid var(--border);flex-wrap:wrap;backdrop-filter:blur(12px)}
+.gnav a{color:var(--text3);text-decoration:none;font-size:11px;padding:3px 8px;border-radius:4px;white-space:nowrap;transition:all .2s}
+.gnav a:hover{color:var(--text);background:rgba(255,255,255,0.05)}
+.gnav a.cur{color:var(--cyan);background:var(--cyan-dim);font-weight:600}
+
+/* 页面容器 */
+.page { max-width:1200px; margin:0 auto; padding:24px 16px 80px }
+
+/* 头部 Hero */
+.hero {
+  position:relative;
+  padding:32px;
+  border-radius:16px;
+  background:linear-gradient(135deg, rgba(6,182,212,0.08), rgba(59,130,246,0.05));
+  border:1px solid rgba(6,182,212,0.15);
+  margin-bottom:28px;
+  overflow:hidden;
+}
+.hero::before {
+  content:'';position:absolute;top:-50%;right:-20%;width:400px;height:400px;
+  background:radial-gradient(circle,rgba(6,182,212,0.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; position:relative }
+.hero-left { display:flex; align-items:center; gap:16px }
+.hero-icon {
+  width:56px;height:56px;border-radius:14px;
+  background:var(--gradient);
+  display:grid;place-items:center;font-size:28px;
+  box-shadow:0 4px 24px rgba(6,182,212,0.3);
+}
+.hero-title { font-size:26px; font-weight:800; letter-spacing:-0.5px; background:var(--gradient); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent }
+.hero-sub { font-size:13px; color:var(--text2); margin-top:4px; max-width:500px; line-height:1.5 }
+.hero-stats { display:flex; gap:24px; margin-top:20px; position:relative }
+.hero-stat { text-align:center }
+.hero-stat-val { font-size:24px; font-weight:800; color:var(--cyan) }
+.hero-stat-label { font-size:11px; color:var(--text3); margin-top:2px }
+.hero-actions { display:flex; gap:8px }
+
+/* 按钮 */
+.btn { padding:10px 18px; border-radius:8px; border:none; cursor:pointer; font-size:12px; font-weight:600; transition:all .2s; display:inline-flex; align-items:center; gap:6px }
+.btn-glow { background:var(--gradient); color:white; box-shadow:0 2px 16px rgba(6,182,212,0.3) }
+.btn-glow:hover { transform:translateY(-1px); box-shadow:0 4px 24px rgba(6,182,212,0.4) }
+.btn-ghost { background:rgba(255,255,255,0.04); color:var(--text2); border:1px solid var(--border) }
+.btn-ghost:hover { background:rgba(255,255,255,0.08); color:var(--text) }
+
+/* 信号网格 */
+.signal-grid { display:grid; gap:12px; grid-template-columns:1fr }
+@media(min-width:768px) { .signal-grid { grid-template-columns:1fr 1fr } }
+
+/* 信号卡片 — 全新设计 */
+.sig-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px;
+  transition:all .25s;
+  position:relative;
+  overflow:hidden;
+}
+.sig-card:hover { border-color:rgba(6,182,212,0.3); transform:translateY(-2px); box-shadow:var(--card-shadow) }
+.sig-card::after {
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--gradient);opacity:0;transition:opacity .2s;
+}
+.sig-card:hover::after { opacity:1 }
+
+.sig-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px }
+.sig-name-group { display:flex; align-items:baseline; gap:8px }
+.sig-name { font-size:16px; font-weight:700; color:var(--text) }
+.sig-code { font-size:11px; color:var(--text3); background:var(--surface2); padding:2px 6px; border-radius:4px }
+.sig-date { font-size:11px; color:var(--text3) }
+
+.sig-pnl { text-align:right }
+.sig-pnl-val { font-size:18px; font-weight:800 }
+.sig-pnl-label { font-size:10px; color:var(--text3) }
+
+/* 波浪指标条 */
+.wave-bar {
+  display:flex; gap:1px; margin-bottom:14px; border-radius:6px; overflow:hidden; height:6px;
+}
+.wave-seg { height:100%; transition:width .3s }
+.wave-seg.rise { background:var(--red) }
+.wave-seg.drop { background:var(--green) }
+.wave-seg.wave { background:var(--cyan) }
+
+/* 指标标签 */
+.sig-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px }
+.sig-tag {
+  font-size:11px; padding:4px 8px; border-radius:6px;
+  display:inline-flex; align-items:center; gap:4px;
+}
+.sig-tag.wave { background:var(--cyan-dim); color:var(--cyan) }
+.sig-tag.drop { background:var(--green-dim); color:var(--green) }
+.sig-tag.rise { background:var(--red-dim); color:var(--red) }
+.sig-tag.chip { background:var(--amber-dim); color:var(--amber) }
+.sig-tag.c70 { background:var(--purple-dim); color:var(--purple) }
+
+/* 信号解释 */
+.sig-explain {
+  font-size:12px; color:var(--text2); line-height:1.6;
+  padding:10px 12px; background:rgba(6,182,212,0.04);
+  border-radius:8px; border-left:3px solid var(--cyan);
+}
+
+/* 空状态 */
+.empty-state { text-align:center; padding:60px 20px }
+.empty-icon { font-size:48px; margin-bottom:12px; opacity:0.6 }
+.empty-text { font-size:14px; color:var(--text3) }
+
+/* 策略说明区 */
+.strategy-section { margin-top:32px }
+.strategy-section h2 { font-size:18px; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:8px }
+.logic-flow {
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;
+}
+.logic-step {
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px; text-align:center; position:relative;
+}
+.logic-step-num { font-size:20px; font-weight:800; color:var(--cyan); margin-bottom:4px }
+.logic-step-title { font-size:13px; font-weight:600; margin-bottom:4px }
+.logic-step-desc { font-size:11px; color:var(--text3); line-height:1.5 }
+.logic-arrow { position:absolute; right:-8px; top:50%; transform:translateY(-50%); color:var(--text3); font-size:16px }
+
+/* 加载动画 */
+.loading { display:flex; justify-content:center; padding:40px }
+.loading-dot { width:8px;height:8px;border-radius:50%;background:var(--cyan);margin:0 4px;animation:bounce .6s infinite alternate }
+.loading-dot:nth-child(2){animation-delay:.2s}
+.loading-dot:nth-child(3){animation-delay:.4s}
+@keyframes bounce { to { transform:translateY(-8px);opacity:0.3 } }
+
+/* 筛选工具栏 */
+.toolbar { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; align-items:center }
+.toolbar-label { font-size:11px; color:var(--text3) }
+.filter-chip {
+  font-size:11px; padding:5px 10px; border-radius:20px; cursor:pointer;
+  background:var(--surface2); border:1px solid var(--border); color:var(--text2);
+  transition:all .2s;
+}
+.filter-chip:hover { border-color:var(--cyan); color:var(--cyan) }
+.filter-chip.active { background:var(--cyan-dim); border-color:var(--cyan); color:var(--cyan); font-weight:600 }
+
+/* 滚动条 */
+::-webkit-scrollbar { width:6px }
+::-webkit-scrollbar-track { background:transparent }
+::-webkit-scrollbar-thumb { background:var(--surface2); border-radius:3px }
+
+@media(max-width:600px) {
+  .hero { padding:20px }
+  .hero-title { font-size:20px }
+  .hero-stats { gap:16px }
+  .hero-stat-val { font-size:18px }
+  .signal-grid { grid-template-columns:1fr }
+  .logic-flow { grid-template-columns:1fr }
+}
+</style>
+</head>
+<body>
+
+<nav class="gnav">
+  <a href="/dip">二波</a>
+  <a href="/yyq">YYQ</a>
+  <a href="/lxw">螺旋丸</a>
+  <a href="/zq">ZQ</a>
+  <a href="/new_zq">NewZQ</a>
+  <a href="/MAD">MAD</a>
+  <a href="/ABC">ABC浪</a>
+  <a href="/blc" class="cur">波浪尺</a>
+  <a href="/xg">持股</a>
+  <a href="/market">大盘</a>
+  <a href="/data">数据</a>
+</nav>
+
+<div class="page">
+  <!-- Hero区域 -->
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-left">
+        <div class="hero-icon">📏</div>
+        <div>
+          <div class="hero-title">波浪尺选股</div>
+          <div class="hero-sub">深跌探底反转策略 · 仅用K线：自前期高点深度回撤(≥30%)探至波浪尺深量度位，放量大阳止跌反转入场，精准捕捉反弹起涨段</div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-ghost" onclick="loadSignals()">🔄 刷新</button>
+        <button class="btn btn-glow" id="btn-scan" onclick="triggerScan()">⚡ 扫描</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-val" id="st-total">-</div><div class="hero-stat-label">信号数</div></div>
+      <div class="hero-stat"><div class="hero-stat-val" id="st-winrate" style="color:var(--green)">-</div><div class="hero-stat-label">胜率</div></div>
+      <div class="hero-stat"><div class="hero-stat-val" id="st-avgpnl" style="color:var(--amber)">-</div><div class="hero-stat-label">均赚</div></div>
+      <div class="hero-stat"><div class="hero-stat-val" id="st-plr">-</div><div class="hero-stat-label">盈亏比</div></div>
+    </div>
+  </div>
+
+  <!-- 筛选栏 -->
+  <div class="toolbar">
+    <span class="toolbar-label">筛选:</span>
+    <span class="filter-chip active" data-filter="all" onclick="setFilter('all')">全部</span>
+    <span class="filter-chip" data-filter="pending" onclick="setFilter('pending')">⏳ 待结算</span>
+    <span class="filter-chip" data-filter="win" onclick="setFilter('win')">✅ 盈利</span>
+    <span class="filter-chip" data-filter="lose" onclick="setFilter('lose')">❌ 亏损</span>
+  </div>
+
+  <!-- 信号列表 -->
+  <div class="signal-grid" id="signal-grid">
+    <div class="loading"><div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div></div>
+  </div>
+
+  <!-- 策略说明 -->
+  <div class="strategy-section">
+    <h2>🔬 策略逻辑</h2>
+    <div class="logic-flow">
+      <div class="logic-step">
+        <div class="logic-step-num">A</div>
+        <div class="logic-step-title">深跌浪</div>
+        <div class="logic-step-desc">自前期高点回撤≥30%<br>深度下杀</div>
+        <span class="logic-arrow">→</span>
+      </div>
+      <div class="logic-step">
+        <div class="logic-step-num">B</div>
+        <div class="logic-step-title">探底</div>
+        <div class="logic-step-desc">近5日内创阶段新低<br>运行至深量度位</div>
+        <span class="logic-arrow">→</span>
+      </div>
+      <div class="logic-step">
+        <div class="logic-step-num">C</div>
+        <div class="logic-step-title">波浪尺量度位</div>
+        <div class="logic-step-desc">触及斐波那契深量度位<br>(约1.6~2.6x)</div>
+        <span class="logic-arrow">→</span>
+      </div>
+      <div class="logic-step">
+        <div class="logic-step-num">🔥</div>
+        <div class="logic-step-title">放量反转</div>
+        <div class="logic-step-desc">≥1.8倍量大阳收盘站上MA5<br>止跌反转入场</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="strategy-section" style="margin-top:20px">
+    <h2>📋 操作规则</h2>
+    <div class="logic-flow" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div class="logic-step"><div class="logic-step-title" style="color:var(--cyan)">确认</div><div class="logic-step-desc">T日盘后扫描</div></div>
+      <div class="logic-step"><div class="logic-step-title" style="color:var(--green)">买入</div><div class="logic-step-desc">T+1开盘买入</div></div>
+      <div class="logic-step"><div class="logic-step-title" style="color:var(--amber)">持有</div><div class="logic-step-desc">最长25个交易日</div></div>
+      <div class="logic-step"><div class="logic-step-title" style="color:var(--red)">卖出</div><div class="logic-step-desc">止盈+4% / 止损-15% / 到期收盘</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/api/blc';
+let currentFilter = 'all';
+let allSignals = [];
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  document.querySelector(`.filter-chip[data-filter="${f}"]`).classList.add('active');
+  renderSignals();
+}
+
+function renderSignals() {
+  const grid = document.getElementById('signal-grid');
+  let list = allSignals;
+
+  if (currentFilter === 'pending') list = list.filter(s => s.pnl_pct === null);
+  else if (currentFilter === 'win') list = list.filter(s => s.pnl_pct !== null && s.pnl_pct > 0);
+  else if (currentFilter === 'lose') list = list.filter(s => s.pnl_pct !== null && s.pnl_pct <= 0);
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📏</div><div class="empty-text">暂无信号</div></div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(sig => {
+    // 盈亏
+    let pnlHtml;
+    if (sig.pnl_pct !== null) {
+      const color = sig.pnl_pct >= 0 ? 'var(--red)' : 'var(--green)';
+      const sign = sig.pnl_pct > 0 ? '+' : '';
+      pnlHtml = `<div class="sig-pnl-val" style="color:${color}">${sign}${sig.pnl_pct.toFixed(1)}%</div><div class="sig-pnl-label">${sig.pnl_pct>=0?'盈利':'亏损'}</div>`;
+    } else {
+      pnlHtml = `<div class="sig-pnl-val" style="color:var(--amber)">⏳</div><div class="sig-pnl-label">待结算</div>`;
+    }
+
+    // 波浪条(比例可视化)
+    const total = sig.rise_pct + sig.total_drop;
+    const riseW = Math.min(sig.rise_pct / (total || 1) * 100, 60);
+    const dropW = Math.min(sig.total_drop / (total || 1) * 100, 40);
+    const waveW = 100 - riseW - dropW;
+
+    return `<div class="sig-card">
+      <div class="sig-header">
+        <div>
+          <div class="sig-name-group">
+            <span class="sig-name">${sig.name}</span>
+            <span class="sig-code">${sig.code}</span>
+          </div>
+          <div class="sig-date">${sig.signal_date} · ¥${sig.price}</div>
+        </div>
+        <div class="sig-pnl">${pnlHtml}</div>
+      </div>
+      <div class="wave-bar">
+        <div class="wave-seg rise" style="width:${riseW}%"></div>
+        <div class="wave-seg drop" style="width:${dropW}%"></div>
+        <div class="wave-seg wave" style="width:${waveW}%"></div>
+      </div>
+      <div class="sig-tags">
+        <span class="sig-tag wave">📏 ${sig.wave_ratio.toFixed(2)}x</span>
+        <span class="sig-tag rise">🚀 主升${sig.rise_pct.toFixed(0)}%</span>
+        <span class="sig-tag drop">📉 跌${sig.total_drop.toFixed(0)}%</span>
+        <span class="sig-tag chip">💥 强度${(sig.profit_ratio*100).toFixed(0)}%</span>
+        ${sig.total_drop >= 50 ? '<span class="sig-tag c70">💎 深位</span>' : ''}
+      </div>
+      <div class="sig-explain">${sig.explain || ''}</div>
+    </div>`;
+  }).join('');
+}
+
+async function loadSignals() {
+  try {
+    const res = await fetch(API + '/signals');
+    const data = await res.json();
+    // 只显示当年的信号
+    const _curYear = String(new Date().getFullYear());
+    allSignals = (data.signals || []).filter(s => s.signal_date && s.signal_date.startsWith(_curYear));
+
+    // 统计：基于2026年信号重新计算
+    document.getElementById('st-total').textContent = allSignals.length;
+    const settled = allSignals.filter(s => s.pnl_pct !== null);
+    if (settled.length > 0) {
+      const wins = settled.filter(s => s.pnl_pct > 0).length;
+      const wr = wins / settled.length * 100;
+      const avg = settled.reduce((sum, s) => sum + s.pnl_pct, 0) / settled.length;
+      const winRets = settled.filter(s => s.pnl_pct > 0).map(s => s.pnl_pct);
+      const loseRets = settled.filter(s => s.pnl_pct <= 0).map(s => s.pnl_pct);
+      const avgW = winRets.length > 0 ? winRets.reduce((a,b)=>a+b,0) / winRets.length : 0;
+      const avgL = loseRets.length > 0 ? loseRets.reduce((a,b)=>a+b,0) / loseRets.length : -1;
+      const plr = avgL !== 0 ? Math.abs(avgW / avgL) : 99;
+      document.getElementById('st-winrate').textContent = wr.toFixed(1) + '%';
+      document.getElementById('st-avgpnl').textContent = (avg >= 0 ? '+' : '') + avg.toFixed(1) + '%';
+      document.getElementById('st-plr').textContent = plr.toFixed(1);
+    } else {
+      document.getElementById('st-winrate').textContent = '-';
+      document.getElementById('st-avgpnl').textContent = '-';
+      document.getElementById('st-plr').textContent = '-';
+    }
+
+    renderSignals();
+  } catch(e) {
+    document.getElementById('signal-grid').innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">⚠️</div><div class="empty-text">加载失败: ${e.message}</div></div>`;
+  }
+}
+
+async function triggerScan() {
+  try {
+    document.getElementById('btn-scan').disabled = true;
+    document.getElementById('btn-scan').textContent = '扫描中...';
+    await fetch(API + '/scan', { method: 'POST' });
+    // 轮询
+    const poll = setInterval(async () => {
+      try {
+        const res = await fetch(API + '/status');
+        const d = await res.json();
+        if (d.status === 'done' || d.status === 'idle') {
+          clearInterval(poll);
+          document.getElementById('btn-scan').disabled = false;
+          document.getElementById('btn-scan').textContent = '⚡ 扫描';
+          loadSignals();
+        }
+      } catch(e) {}
+    }, 2000);
+  } catch(e) {
+    alert('扫描失败: ' + e.message);
+    document.getElementById('btn-scan').disabled = false;
+    document.getElementById('btn-scan').textContent = '⚡ 扫描';
+  }
+}
+
+// 初始化
+loadSignals();
+setInterval(loadSignals, 120000);
+</script>
+</body>
+</html>
